@@ -1,0 +1,90 @@
+import React, { useState, useEffect, useRef } from "react";
+
+export default function App() {
+  const age = 21;
+  const [stage, setStage] = useState("envelope");
+  const [litCandles, setLitCandles] = useState(Array(age).fill(false));
+  const [photo, setPhoto] = useState(0);
+
+  const photos = ["/p1.jpg", "/p2.jpg", "/p3.jpg"];
+  const audioRef = useRef(null);
+
+  const message =
+    "芊芊 21歲生日快樂 🎂\n願妳暴富暴美暴快樂 ✨\n每天都值得被世界溫柔對待";
+
+  const playMusic = () => {
+    audioRef.current?.play();
+  };
+
+  const toggleCandle = (i) => {
+    const next = [...litCandles];
+    next[i] = !next[i];
+    setLitCandles(next);
+    playMusic();
+  };
+
+  useEffect(() => {
+    if (stage !== "card") return;
+    const t = setInterval(() => {
+      setPhoto((p) => (p + 1) % photos.length);
+    }, 2500);
+    return () => clearInterval(t);
+  }, [stage]);
+
+  return (
+    <div style={{
+      minHeight: "100vh",
+      display: "flex",
+      justifyContent: "center",
+      alignItems: "center",
+      background: "black",
+      color: "white"
+    }}>
+
+      <audio ref={audioRef} src="/happy-birthday.mp3" loop />
+
+      {stage === "envelope" ? (
+        <div
+          onClick={() => setStage("card")}
+          style={{
+            background: "white",
+            color: "black",
+            padding: "30px",
+            borderRadius: "20px",
+            cursor: "pointer"
+          }}
+        >
+          💌 點我打開生日驚喜
+        </div>
+      ) : (
+        <div style={{
+          background: "white",
+          color: "black",
+          padding: "20px",
+          borderRadius: "20px",
+          maxWidth: "350px",
+          textAlign: "center"
+        }}>
+          <h2>🎂 生日快樂</h2>
+
+          <img
+            src={photos[photo]}
+            style={{ width: "100%", borderRadius: "15px" }}
+          />
+
+          <div style={{ margin: "10px 0" }}>
+            {litCandles.map((c, i) => (
+              <span key={i} onClick={() => toggleCandle(i)}>
+                {c ? "🕯️" : "🕯"}
+              </span>
+            ))}
+          </div>
+
+          <div style={{ whiteSpace: "pre-line", fontSize: "14px" }}>
+            {message}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
